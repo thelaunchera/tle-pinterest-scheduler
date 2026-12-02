@@ -819,7 +819,7 @@ export default function Home() {
           <button className="icon-button mobile-menu" aria-label="Abrir menú" onClick={() => setIsMobileNavOpen(true)}><Menu size={20} /></button>
           <div className="topbar-context"><span>PinPilot</span><span className="crumb-divider">/</span><b>{navItems.find(item => item.id === activeSection)?.label}</b></div>
           <div className="topbar-actions">
-            <span className="connection-pill"><span className="connection-dot" /> {activeBrandId === "the-launch-era" ? "Archivo · conexiones no asignadas" : "Pinterest compartido · @thelauncherashop"}</span>
+            <span className="connection-pill"><span className="connection-dot" /> {activeBrandId === "the-launch-era" ? "Archivo · conexiones no asignadas" : activeBrandId === "pop-and-peel" ? "Pinterest compartido · IG @popandpeelstudio" : "Pinterest compartido · IG no conectada"}</span>
             <button className="button button-primary button-top" onClick={openNewPin}><Plus size={16} /> Añadir pin</button>
           </div>
         </header>
