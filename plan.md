@@ -29,3 +29,12 @@ La ayuda de ChatGPT usa una transferencia manual: el navegador prepara y copia u
 - **Esencia de marca:** un pequeño estudio para que una persona mantenga su contenido de Pinterest en movimiento sin perder el control; claro, práctico y editorial.
 - **Voz:** directa, cálida y orientada a organizar. Ejemplos: «Tu contenido, a tiempo.» y «Tu calendario vive en este navegador.»
 - **Logotipo y color distintivo:** wordmark compacto PinPilot con símbolo tipo ficha y destello; el amarillo `#F1D94F` identifica controles activos y es el color propio de la marca.
+
+## Multi-brand expansion — December 2026
+
+- The active workspace selector provides separate spaces for The Self Love Gym and Pop & Peel Studio.
+- The previous The Launch Era data remains available in a third archive workspace. The original localStorage keys are preserved for that archive; new brands use separate namespaced keys.
+- Each active brand has its own calendar, pin library, boards, images, posting cadence, timezone preferences and backup/import flow.
+- The old The Launch Era editorial-import action is visible only in its archive workspace.
+- Metricool account inspection currently returns one brand, `The Self love Gym`, with Pinterest `thelauncherashop` and Instagram `popandpeelstudio`. The Self Love Gym workspace can export Pinterest CSV for that returned Metricool brand. Pop & Peel has its own calendar/library, but Pinterest publishing remains blocked until a separate Pop & Peel Pinterest brand/account is connected in Metricool.
+- PinPilot remains a Pinterest planner with a CSV handoff to Metricool; direct API scheduling and cross-device synchronization are not implemented.
