@@ -56,52 +56,6 @@ Cada espacio guarda sus pines, tableros, imágenes y preferencias en claves inde
 
 Los datos siguen siendo locales al navegador actual: no se sincronizan entre dispositivos ni se guardan en MySQL. Antes de migrar entre navegadores u orígenes, abre **Exportar → Descargar respaldo completo** en el espacio que corresponda. El JSON versionado incluye pines, estados, fechas/horas, ajustes y bytes de imágenes. Importa ese respaldo dentro del espacio de marca correcto y elige combinar o reemplazar conscientemente. Los respaldos pueden contener material no publicado y deben guardarse en un lugar privado.
 
-## Ejecutar sin Manus
-
-No hacen falta credenciales de Manus, una base de datos, una clave de OpenAI ni una cuenta de Pinterest para ejecutar las funciones actuales.
-
-Requisitos: Node.js 22 LTS y Corepack. En macOS/Linux:
-
-```bash
-node --version
-corepack enable
-corepack prepare pnpm@10.18.0 --activate
-pnpm install --frozen-lockfile
-cp .env.example .env
-pnpm dev
-```
-
-Abre `http://localhost:3000`. `PORT` es opcional y por defecto vale `3000`; puede cambiarse en `.env`.
-
-Para verificar y servir la compilación de producción:
-
-```bash
-pnpm check
-pnpm test
-pnpm build
-pnpm start
-```
-
-El servidor de producción escucha en `PORT` o en el puerto `3000`. Alternativamente, si tienes Docker:
-
-```bash
-docker build -t tle-pinterest-scheduler .
-docker run --rm -p 3000:3000 tle-pinterest-scheduler
-```
-
-`pnpm-lock.yaml` y `pnpm-workspace.yaml` conservan las dependencias resueltas y los permisos de instalación. No subas `.env`; el archivo seguro de ejemplo es `.env.example`.
-
-## Datos, privacidad y migración de pines
-
-Los pines, borradores, horarios, referencias de imagen y preferencias se guardan en `localStorage` del navegador actual (`pinpilot.pins.v1` y `pinpilot.settings.v1`). No se sincronizan entre dispositivos ni se guardan en MySQL. Los navegadores separan `localStorage` por origen, así que cambiar a otro dominio **no** traslada los datos automáticamente.
-
-Antes de migrar, abre **Exportar → Descargar respaldo completo** en el navegador donde están los datos. El archivo JSON versionado incluye todos los pines y estados, fechas/horas, ajustes, zona horaria y los bytes de las imágenes subidas. En la instalación nueva, usa **Importar respaldo JSON** y elige:
-
-- **Combinar sin duplicar:** agrega IDs que no existen; si un ID ya está en el navegador nuevo, conserva la copia que ya estaba allí y mantiene los ajustes actuales.
-- **Reemplazar todo:** importa los pines y ajustes del respaldo y sustituye lo que esté en el navegador nuevo. Descarga un respaldo antes de elegirlo.
-
-El importador valida versión, campos, fechas, zona horaria, IDs duplicados y referencias de imagen. Acepta respaldos de hasta 20 MB. Si el almacenamiento del navegador no tiene espacio, la restauración muestra un error. Guarda los respaldos en un lugar privado porque pueden contener imágenes y contenido no publicado.
-
 La exportación CSV general está disponible en todos los espacios. La exportación CSV para Metricool solo se habilita cuando el espacio tiene un destino Pinterest verificado. La conexión consultada en Metricool devuelve una marca llamada `The Self love Gym`, con Pinterest `thelauncherashop` e Instagram `popandpeelstudio`; por eso el espacio The Self Love Gym puede preparar CSV de Pinterest para ese destino. Pop & Peel tiene su Instagram conectado en Metricool, pero no aparece una cuenta Pinterest propia en la configuración consultada: PinPilot mantiene su calendario y biblioteca separados y bloquea la exportación a Metricool hasta que se cree/conecte una marca de Pinterest propia. No se envían publicaciones de Pop & Peel al Pinterest de otra marca por error.
 
 Los CSV de Metricool incluyen solo pines programados con imagen HTTPS pública y tablero. Las imágenes locales en base64 no se suben ni se vuelven públicas: introduce una URL HTTPS directa para poder importarlas. El CSV general no contiene bytes de imágenes; usa el JSON para una copia completa. Ambos CSV escapan valores que podrían interpretarse como fórmulas en una hoja de cálculo.
