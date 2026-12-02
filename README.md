@@ -92,8 +92,6 @@ El proyecto completo de **PinPilot — The Launch Era** se conserva en este repo
 - **URL de GitHub Pages:** https://thelaunchera.github.io/tle-pinterest-scheduler/
 - **Zona horaria:** `America/New_York` (Florida; EST/EDT automático).
 
-**Sitio publicado y comprobado:** https://thelaunchera.github.io/tle-pinterest-scheduler/ . GitHub Pages está configurado para publicar desde la raíz de `main`. Por eso el sitio compilado (`index.html`, `assets/`, `api/`, `.nojekyll`) se incorporó también a esa rama, sin eliminar el código fuente. La rama `gh-pages` conserva otra copia compilada para futuras actualizaciones. No requiere AppDeploy ni DNS personalizado.
-
-El código y las compilaciones se mantienen en GitHub. Los cambios en el código de `main` generan una nueva compilación en `gh-pages`; **la versión visible en Pages usa `main`**, por lo que habrá que sincronizar de nuevo los archivos compilados con la raíz de `main` para actualizar la web pública.
+**Sitio publicado:** https://thelaunchera.github.io/tle-pinterest-scheduler/ . GitHub Pages usa la raíz de `main`. El workflow `.github/workflows/publish-github-pages.yml` compila la aplicación, valida los archivos y mantiene una copia en `gh-pages`; también sincroniza los archivos compilados (`index.html`, `assets/`, `api/`, `.nojekyll`) con la raíz de `main` sin borrar el código fuente. Así la versión visible en Pages recibe las actualizaciones. No requiere AppDeploy ni DNS personalizado.
 
 > **Datos existentes:** la versión web guarda los pines, borradores y ajustes en el navegador local. Cambiar de dirección no los migra automáticamente. Exporta un respaldo JSON desde la instalación anterior e impórtalo en la web de GitHub cuando esté activa. Programar horarios en PinPilot no publica automáticamente en Pinterest.
