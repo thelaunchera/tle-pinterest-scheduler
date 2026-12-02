@@ -56,14 +56,14 @@ Antes de migrar, abre **Exportar → Descargar respaldo completo** en el navegad
 
 El importador valida versión, campos, fechas, zona horaria, IDs duplicados y referencias de imagen. Acepta respaldos de hasta 20 MB. Si el almacenamiento del navegador no tiene espacio, la restauración muestra un error. Guarda los respaldos en un lugar privado porque pueden contener imágenes y contenido no publicado.
 
-La exportación CSV sigue disponible para trabajar con títulos, descripciones, enlaces, tableros, fecha, hora, referencia de imagen y estado. El CSV no contiene los bytes de imágenes locales; usa el JSON para una copia completa. El CSV también escapa valores que podrían interpretarse como fórmulas en una hoja de cálculo.
+La exportación CSV general sigue disponible para trabajar con títulos, descripciones, enlaces, tableros, fecha, hora, referencia de imagen y estado. También existe **Preparar CSV para Metricool**, que genera el formato de importación masiva de Metricool para Pinterest (solo pines programados con una imagen HTTPS pública y un tablero). Incluye título, descripción, enlace de destino, tablero, fecha, hora y la marca Metricool configurada como `The Self love Gym`, cuya conexión Pinterest es `thelauncherashop`. Los archivos de imagen locales en base64 no se suben ni se vuelven públicos: para esos pines hay que introducir una URL HTTPS directa de imagen. El CSV general no contiene los bytes de imágenes locales; usa el JSON para una copia completa. Ambos CSV escapan valores que podrían interpretarse como fórmulas en una hoja de cálculo.
 
 ## Servicios externos y límites
 
 - **ChatGPT:** el editor prepara un prompt, intenta copiarlo y abre `https://chatgpt.com/`. La persona lo pega y devuelve manualmente la respuesta. Se necesita iniciar sesión en ChatGPT para usar su sitio; no se llama a la API de OpenAI, no se requiere API key y PinPilot no envía contenido automáticamente.
-- **Pinterest:** no hay OAuth ni publicación directa. El estado «publicado» se marca manualmente; programar en el calendario no publica.
+- **Pinterest / Metricool:** PinPilot no tiene OAuth ni publica directamente desde el navegador. El flujo real es exportar **Preparar CSV para Metricool**, abrir Planificación → Importar CSV en Metricool, revisar la vista previa y confirmar la importación. Metricool programa y publica el pin en la cuenta Pinterest conectada. El estado «publicado» dentro de PinPilot sigue siendo una marca manual; importar el CSV no actualiza automáticamente ese estado.
 - **Manus:** el proyecto original contiene helpers de plantilla (OAuth, tRPC, LLM, MySQL y almacenamiento) en `server/_core/`. Las rutas de PinPilot no los usan para sus funciones actuales; el esquema `users` tampoco contiene datos de la aplicación. No configures esas claves ni `DATABASE_URL` para el flujo descrito arriba.
-- Los activos de muestra se sirven desde el propio proyecto. El único servicio web externo abierto por una acción del producto es ChatGPT cuando la persona lo solicita.
+- Los activos de muestra se sirven desde el propio proyecto. El flujo de publicación utiliza la importación CSV de Metricool desde su interfaz web; PinPilot no almacena credenciales ni tokens de Metricool o Pinterest.
 
 ## Estructura del proyecto
 
