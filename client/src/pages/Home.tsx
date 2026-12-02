@@ -663,7 +663,7 @@ export default function Home() {
     anchor.click();
     URL.revokeObjectURL(href);
     const skipped = scheduled.length - ready.length;
-    toast.success(`CSV de Metricool listo: ${ready.length} pines.${skipped ? ` Se omitieron ${skipped} sin imagen pública o tablero.` : ""}`);
+    toast.success(`CSV de Metricool listo: ${ready.length} pines.${skipped ? ` Se omitieron ${skipped} por fecha pasada, falta de imagen pública o tablero.` : ""}`);
   };
 
   const downloadFullBackup = () => {
