@@ -69,8 +69,8 @@ export const BRAND_PROFILES: BrandProfile[] = [
     name: "The Launch Era · Archivo",
     shortName: "The Launch Era",
     description: "Espacio anterior conservado para no mezclar ni perder sus borradores.",
-    metricoolBrandName: "The Self love Gym",
-    pinterestAccount: "@thelauncherashop",
+    metricoolBrandName: null,
+    pinterestAccount: null,
   },
 ];
 
