@@ -6,7 +6,7 @@
 - [x] Mantener The Launch Era anterior como archivo separado; preservar las claves y borradores existentes sin mezclarlos ni eliminarlos.
 - [x] Respaldos y exportaciones generales nombrados por marca; restaurar un respaldo dentro del espacio activo.
 - [x] No importar borradores editoriales antiguos de The Launch Era a los nuevos espacios.
-- [x] Bloquear el CSV de Metricool para una marca sin destino Pinterest propio, evitando publicar contenido en la cuenta de otra marca.
+- [x] Bloquear exportación desde el espacio de archivo; ambas marcas activas comparten el único destino Pinterest conectado.
 
 ## Límite de conexión confirmado
 - [x] Metricool devuelve una marca `The Self love Gym` con Pinterest `thelauncherashop` e Instagram `popandpeelstudio`.
