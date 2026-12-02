@@ -768,3 +768,46 @@ body { font-size:15px; letter-spacing:.005em; }
 }
 
 .page-content:has(.instagram-section) > .stats-grid { display: none; }
+
+
+/* Accessibility fix: readable dark text on the light Instagram cards */
+.instagram-import-banner,
+.instagram-stats > div,
+.instagram-post-card {
+  color: #191919;
+}
+.instagram-import-banner h2,
+.instagram-post-card h3,
+.instagram-stats strong {
+  color: #191919;
+}
+.instagram-import-banner p,
+.instagram-stats span,
+.instagram-post-hook,
+.instagram-post-meta {
+  color: #55584f;
+}
+.instagram-post-date {
+  color: #5e625a;
+}
+.instagram-post-meta span {
+  color: #44473f;
+}
+.instagram-post-footer a {
+  color: #191919;
+}
+.instagram-post-footer select {
+  color: #191919;
+  background: #ffffff;
+  border-color: #b9b9b2;
+}
+.instagram-post-footer select option {
+  color: #191919;
+  background: #ffffff;
+}
+.instagram-format-single { color: #624b00; }
+.instagram-format-carousel { color: #244c7d; }
+.instagram-format-reel { color: #8a285b; }
+.instagram-import-note {
+  color: #c5c8c0;
+}
