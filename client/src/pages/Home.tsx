@@ -655,7 +655,7 @@ export default function Home() {
       const row = values(pin, imageUrl);
       return headers.map(header => escapeSpreadsheetCsvCell(row[header] ?? "")).join(",");
     })].map(row => Array.isArray(row) ? row.join(",") : row).join("\r\n");
-    const blob = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+    const blob = new Blob([new Uint8Array([0xef, 0xbb, 0xbf]), csv], { type: "text/csv;charset=utf-8" });
     const href = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = href;
@@ -782,7 +782,7 @@ export default function Home() {
           <button className="icon-button mobile-menu" aria-label="Abrir menú" onClick={() => setIsMobileNavOpen(true)}><Menu size={20} /></button>
           <div className="topbar-context"><span>PinPilot</span><span className="crumb-divider">/</span><b>{navItems.find(item => item.id === activeSection)?.label}</b></div>
           <div className="topbar-actions">
-            <span className="connection-pill"><span className="connection-dot" /> Pinterest no conectado</span>
+            <span className="connection-pill"><span className="connection-dot" /> Metricool · @thelauncherashop</span>
             <button className="button button-primary button-top" onClick={openNewPin}><Plus size={16} /> Añadir pin</button>
           </div>
         </header>
@@ -905,7 +905,7 @@ export default function Home() {
                 </aside>
               </div>
 
-              <div className="integration-note"><span className="integration-icon"><Pin size={17} /></span><div><b>Planificación lista; publicación aún no conectada</b><p>Los cambios y horarios se guardan en este navegador. Para publicar directamente hará falta autorizar una integración oficial de Pinterest.</p></div><button onClick={() => setActiveSection("settings")}>Ver ajustes <ArrowRight size={14} /></button></div>
+              <div className="integration-note"><span className="integration-icon"><Pin size={17} /></span><div><b>Tu flujo de publicación está listo con Metricool</b><p>Prepara tus pines aquí y expórtalos en CSV para importarlos al planificador de Metricool. La publicación se confirma allí, no desde este calendario.</p></div><button onClick={() => setActiveSection("export")}>Preparar CSV <ArrowRight size={14} /></button></div>
             </section>
           )}
 
@@ -963,7 +963,7 @@ export default function Home() {
                 <div className="settings-two-col"><label className="settings-field settings-field-stacked"><span className="settings-label"><b>Hora sugerida</b><small>Hora local de tu cuenta</small></span><span className="input-with-icon"><Clock3 size={15} /><input type="time" value={settings.publishTime} onChange={event => setSetting("publishTime", event.target.value)} /></span></label><label className="settings-field settings-field-stacked"><span className="settings-label"><b>Zona horaria</b><small>Para mostrar y exportar horarios</small></span><select className="form-select" value={settings.timezone} onChange={event => setTimezone(event.target.value)}>{TIMEZONES.map(zone => <option key={zone.value} value={zone.value}>{zone.label}</option>)}</select></label></div>
                 <label className="settings-field settings-field-stacked"><span className="settings-label"><b>Tableros</b><small>Separa los nombres con comas; se alternan al programar automáticamente.</small></span><input className="form-input" value={settings.boards.join(", ")} onChange={event => setSetting("boards", [...new Set(event.target.value.split(",").map(value => value.trim()).filter(Boolean))])} placeholder="Ideas para desayunos, Hogar cálido" /></label>
               </div>
-              <div className="settings-side-column"><div className="settings-side-card"><div className="integration-head"><span className="pinterest-mark"><Pin size={18} /></span><span className="integration-status">Desconectado</span></div><h3>Cuenta de Pinterest</h3><p>La aplicación puede organizar fechas y exportar contenido. Para publicar directamente, hace falta una integración oficial y autorización de la cuenta.</p><button className="button button-outline-wide" disabled><Link2 size={15} /> Conexión no configurada</button><small className="disabled-explainer">No se ha vinculado una cuenta de Pinterest.</small></div><div className="settings-side-card account-card"><span className="eyebrow">ESPACIO DE TRABAJO</span><label className="settings-field settings-field-stacked"><span className="settings-label"><b>Nombre de la cuenta</b></span><input className="form-input" value={settings.accountName} onChange={event => setSetting("accountName", event.target.value)} /></label><div className="local-storage-note"><Check size={14} /> Preferencias guardadas en este navegador</div></div></div>
+              <div className="settings-side-column"><div className="settings-side-card"><div className="integration-head"><span className="pinterest-mark"><Pin size={18} /></span><span className="integration-status">Conectado en Metricool</span></div><h3>Pinterest · @thelauncherashop</h3><p>Tu perfil de Pinterest ya aparece conectado en Metricool. PinPilot prepara un CSV compatible para importar los pines programados a la marca “The Self love Gym”.</p><a className="button button-outline-wide" href="https://app.metricool.com/" target="_blank" rel="noopener noreferrer"><ExternalLink size={15} /> Abrir Metricool</a><small className="disabled-explainer">La importación y confirmación de publicaciones se hacen dentro de Metricool.</small></div><div className="settings-side-card account-card"><span className="eyebrow">ESPACIO DE TRABAJO</span><label className="settings-field settings-field-stacked"><span className="settings-label"><b>Nombre de la cuenta</b></span><input className="form-input" value={settings.accountName} onChange={event => setSetting("accountName", event.target.value)} /></label><div className="local-storage-note"><Check size={14} /> Preferencias guardadas en este navegador</div></div></div>
             </section>
           )}
 
