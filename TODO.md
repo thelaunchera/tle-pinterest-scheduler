@@ -23,7 +23,7 @@
 
 ## Migración independiente
 - [x] Incluir todo el código frontend/backend, activos, dependencias con lockfile, esquema/migraciones disponibles, `README.md` y `.env.example`; documentar tecnología, almacenamiento, servicios externos y pasos exactos de instalación, desarrollo, pruebas, compilación y ejecución sin credenciales de Manus.
-- [ ] Preparar el destino como repositorio **nuevo y privado** llamado `tle-pinterest-scheduler`; no modificar ni sobrescribir repositorios existentes; no desplegar ni publicar la aplicación.
+- [x] Mantener el repositorio existente `thelaunchera/tle-pinterest-scheduler` como fuente principal y publicar desde GitHub Pages; el workflow sincroniza automáticamente el build con la raíz de `main` y conserva una copia en `gh-pages`. Sin AppDeploy ni cambios de dominio.
 - [x] No crear datos en una base SQL: los pines y horarios actuales solo viven en `localStorage`, y la migración entre orígenes se hace descargando e importando el respaldo JSON.
 
 ## Publicación y almacenamiento
