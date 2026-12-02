@@ -605,6 +605,67 @@ export default function Home() {
     toast.success(`CSV descargado con ${rows.length} ${rows.length === 1 ? "pin" : "pines"}.`);
   };
 
+  const downloadMetricoolCsv = () => {
+    const scheduled = pins.filter(pin => pin.status === "scheduled" && pin.scheduledAt);
+    if (!scheduled.length) {
+      toast.message("No hay pines programados para exportar a Metricool.");
+      return;
+    }
+    const headers = [
+      "Text", "Date", "Time", "Draft", "Facebook", "Twitter/X", "LinkedIn", "GBP", "Instagram", "Pinterest", "TikTok", "YouTube", "Threads", "Bluesky",
+      ...Array.from({ length: 10 }, (_, i) => `Picture Url ${i + 1}`),
+      ...Array.from({ length: 10 }, (_, i) => `Alt text picture ${i + 1}`),
+      "Document title", "Shortener", "Video Thumbnail Url", "Video Cover Frame", "Twitter/X Can reply", "Twitter/X Type", "Twitter/X Poll Duration minutes",
+      ...Array.from({ length: 4 }, (_, i) => `Twitter/X Poll Option ${i + 1}`),
+      "Pinterest Board", "Pinterest Pin Title", "Pinterest Pin Link", "Pinterest Pin New Format", "Instagram Post Type", "Instagram Show Reel On Feed",
+      "YouTube Video Title", "YouTube Video Type", "YouTube Video Privacy", "YouTube video for kids", "YouTube Video Category", "YouTube Video Tags", "YouTube Playlist", "YouTube Notify Subscribers",
+      "GBP Post Type", "Facebook Post Type", "Facebook Title", "First Comment Text", "TikTok Title", "TikTok disable comments", "TikTok disable duet", "TikTok disable stitch",
+      "TikTok Post Privacy", "TikTok Branded Content", "TikTok Your Brand", "TikTok Auto Add Music", "TikTok Photo Cover Index", "TikTok musicId", "TikTok music title",
+      "TikTok music author", "TikTok music previewUrl", "TikTok music thumbnailUrl", "TikTok music soundVolume", "TikTok music originalVolume", "TikTok music startMillis", "TikTok music endMillis",
+      "LinkedIn Type", "LinkedIn Poll Question",
+      ...Array.from({ length: 4 }, (_, i) => `LinkedIn Poll Option ${i + 1}`),
+      "LinkedIn Poll Duration", "LinkedIn Show link preview", "LinkedIn Images as Carousel", "Threads Reply Control", "Threads Is Spoiler", "Threads Post Type", "Brand Name",
+    ];
+    const eligible = scheduled.map(pin => {
+      let imageUrl = "";
+      if (/^https:\/\//i.test(pin.image)) imageUrl = pin.image;
+      else if (pin.image.startsWith("/") && !pin.image.startsWith("//")) imageUrl = new URL(pin.image, window.location.origin).toString();
+      return { pin, imageUrl };
+    });
+    const ready = eligible.filter(item => item.imageUrl && item.pin.board.trim());
+    if (!ready.length) {
+      toast.error("No hay pines con imagen pública y tablero. Añade una URL directa HTTPS de imagen y el nombre del tablero.");
+      return;
+    }
+    const values = (pin: PinterestPin, imageUrl: string): Record<string, string> => ({
+      "Text": pin.description || pin.title,
+      "Date": zonedDateKey(pin.scheduledAt!, settings.timezone),
+      "Time": `${zonedTime(pin.scheduledAt!, settings.timezone)}:00`,
+      "Draft": "FALSE",
+      "Facebook": "FALSE", "Twitter/X": "FALSE", "LinkedIn": "FALSE", "GBP": "FALSE", "Instagram": "FALSE",
+      "Pinterest": "TRUE", "TikTok": "FALSE", "YouTube": "FALSE", "Threads": "FALSE", "Bluesky": "FALSE",
+      "Picture Url 1": imageUrl,
+      "Alt text picture 1": pin.title,
+      "Pinterest Board": pin.board,
+      "Pinterest Pin Title": pin.title.slice(0, 100),
+      "Pinterest Pin Link": pin.link,
+      "Brand Name": "The Self love Gym",
+    });
+    const csv = [headers, ...ready.map(({ pin, imageUrl }) => {
+      const row = values(pin, imageUrl);
+      return headers.map(header => escapeSpreadsheetCsvCell(row[header] ?? "")).join(",");
+    })].map(row => Array.isArray(row) ? row.join(",") : row).join("\r\n");
+    const blob = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+    const href = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = href;
+    anchor.download = `pinpilot-metricool-pinterest-${todayKey}.csv`;
+    anchor.click();
+    URL.revokeObjectURL(href);
+    const skipped = scheduled.length - ready.length;
+    toast.success(`CSV de Metricool listo: ${ready.length} pines.${skipped ? ` Se omitieron ${skipped} sin imagen pública o tablero.` : ""}`);
+  };
+
   const downloadFullBackup = () => {
     const backup = createPinPilotBackup(pins, settings);
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
@@ -882,14 +943,14 @@ export default function Home() {
 
           {activeSection === "export" && (
             <section className="export-section">
-              <div className="export-intro-card"><div className="export-illustration"><FileSpreadsheet size={32} /><span>CSV</span></div><div className="export-copy"><span className="eyebrow">EXPORTAR CONTENIDO</span><h2>Un archivo, todo listo.</h2><p>Descarga un CSV con títulos, descripciones, enlaces, tableros y horarios. Puedes conservarlo, revisarlo o llevarlo a tu flujo de trabajo.</p></div><div className="export-actions"><button className="button button-primary" onClick={() => downloadCsv(false)}><Download size={16} /> Exportar borradores y programados</button><button className="text-button" onClick={() => downloadCsv(true)}>Solo pines programados <ArrowRight size={14} /></button></div></div>
+              <div className="export-intro-card"><div className="export-illustration"><FileSpreadsheet size={32} /><span>CSV</span></div><div className="export-copy"><span className="eyebrow">EXPORTAR CONTENIDO</span><h2>Un archivo, todo listo.</h2><p>Prepara un archivo compatible con la importación de Metricool para programar tus pines de Pinterest con imagen, tablero, título, enlace y horario.</p></div><div className="export-actions"><button className="button button-primary" onClick={downloadMetricoolCsv}><Download size={16} /> Preparar CSV para Metricool</button><button className="text-button" onClick={() => downloadCsv(false)}>Exportar biblioteca completa <ArrowRight size={14} /></button></div></div>
               <div className="backup-card">
                 <div className="backup-card-heading"><span className="small-card-icon"><Download size={17} /></span><div><b>Respaldo completo para migrar</b><p>El JSON conserva pines, horarios, ajustes e imágenes subidas; el CSV no incluye los bytes de las imágenes locales.</p></div></div>
                 <div className="backup-actions"><button className="button button-primary" onClick={downloadFullBackup}><Download size={15} /> Descargar respaldo completo</button><label className="button button-secondary upload-button backup-upload"><Upload size={15} /> Importar respaldo JSON<input type="file" accept=".json,application/json" onChange={handleBackupFileUpload} /></label></div>
                 <small className="backup-privacy">Guarda el JSON en un lugar privado: puede contener imágenes y contenido de tus pines.</small>
               </div>
               <div className="export-lower-grid"><div className="export-info-card"><span className="small-card-icon"><FileSpreadsheet size={17} /></span><div><b>Campos incluidos</b><p>Título, descripción, enlace, tablero, fecha, hora, referencia de imagen y estado. Las imágenes subidas se exportan por separado.</p></div></div><div className="export-info-card"><span className="small-card-icon"><CheckCircle2 size={17} /></span><div><b>Privado en tu navegador</b><p>Tus borradores permanecen en este navegador. Al usar ChatGPT se copia un prompt al portapapeles; tú decides cuándo pegarlo en tu cuenta.</p></div></div></div>
-              <div className="export-warning"><span><ExternalLink size={16} /></span><p><b>Importante:</b> este CSV no publica los pines en Pinterest por sí solo. La publicación automática requiere una integración autorizada con Pinterest.</p></div>
+              <div className="export-warning"><span><ExternalLink size={16} /></span><p><b>Cómo publicar:</b> en Metricool abre Planificación → menú de opciones → Importar CSV. Sube el archivo, revisa la vista previa y confirma. Solo se exportan pines programados con imagen pública HTTPS y tablero. Las imágenes subidas directamente a PinPilot no se incluyen como archivo público.</p></div>
               <div className="export-table-card"><div className="subsection-heading"><div><h3>Vista previa</h3><p>Contenido que se incluirá en la descarga</p></div><span className="table-count">{pins.filter(pin => pin.status !== "published").length} filas</span></div><div className="table-scroll"><table><thead><tr><th>Pin</th><th>Tablero</th><th>Fecha prevista</th><th>Estado</th></tr></thead><tbody>{pins.filter(pin => pin.status !== "published").slice(0, 8).map(pin => <tr key={pin.id}><td><span className="table-pin"><PinThumb pin={pin} compact /><b>{pin.title || "Pin sin título"}</b></span></td><td>{pin.board || "—"}</td><td>{dateCaption(pin.scheduledAt, settings.timezone)}</td><td><span className={`status-badge ${statusClass[pin.status]}`}>{statusText[pin.status]}</span></td></tr>)}</tbody></table></div></div>
             </section>
           )}
@@ -930,7 +991,7 @@ export default function Home() {
               <label className="form-label">Descripción<textarea className="form-textarea" rows={4} value={form.description} onChange={event => setForm(previous => ({ ...previous, description: event.target.value }))} placeholder="Explica el valor de la idea e invita a guardar el pin." maxLength={800} /></label>
               <div className="form-two-col"><label className="form-label">Tablero<select className="form-select" value={form.board} onChange={event => setForm(previous => ({ ...previous, board: event.target.value }))}><option value="">Selecciona o escribe uno</option>{[...new Set([...settings.boards, form.board].filter(Boolean))].map(board => <option key={board} value={board}>{board}</option>)}</select><input className="form-input board-inline-input" value={form.board} onChange={event => setForm(previous => ({ ...previous, board: event.target.value }))} placeholder="O escribe un tablero" /></label><label className="form-label">Enlace destino<input className="form-input" type="url" value={form.link} onChange={event => setForm(previous => ({ ...previous, link: event.target.value }))} placeholder="https://tusitio.com/idea" /></label></div>
               <label className="form-label">Fecha y hora <span>Opcional</span><input className="form-input" type="datetime-local" value={toZonedInputValue(form.scheduledAt, settings.timezone)} onChange={event => setForm(previous => ({ ...previous, scheduledAt: fromZonedInputValue(event.target.value, settings.timezone), status: event.target.value ? "scheduled" : "draft" }))} /></label>
-              <div className="image-field"><div><b>Imagen del pin</b><small>Una imagen vertical funciona mejor en Pinterest.</small></div><label className="upload-button"><Upload size={15} /> {form.image ? "Cambiar imagen" : "Subir imagen"}<input type="file" accept="image/*" onChange={handleImageUpload} /></label></div>
+              <div className="image-field"><div><b>Imagen del pin</b><small>Una imagen vertical funciona mejor en Pinterest.</small></div><label className="upload-button"><Upload size={15} /> {form.image ? "Cambiar imagen" : "Subir imagen"}<input type="file" accept="image/*" onChange={handleImageUpload} /></label></div>\n              <label className="form-label">URL pública directa de la imagen <span>Para programar en Metricool</span><input className="form-input" type="url" value={form.image.startsWith("data:") ? "" : form.image} onChange={event => setForm(previous => ({ ...previous, image: event.target.value }))} placeholder="https://tudominio.com/imagen-del-pin.jpg" /><small className="backup-privacy">Debe abrir directamente el archivo de imagen y ser accesible públicamente. Las imágenes locales o privadas no se pueden importar a Metricool.</small></label>
               {form.image && <div className="image-preview"><img src={form.image} alt="Vista previa del pin" /><button type="button" className="remove-image" onClick={() => setForm(previous => ({ ...previous, image: "" }))}><X size={14} /> Quitar</button></div>}
               {editingId && pins.find(pin => pin.id === editingId)?.sourceUrl && (() => {
                 const original = pins.find(pin => pin.id === editingId)!;
