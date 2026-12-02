@@ -610,3 +610,122 @@ td { font-size: 12px; }
 @media (max-width: 700px) {
   .workspace-select { font-size: 14px; min-height: 30px; }
 }
+
+
+/* PinPilot professional usability refresh · Dec 2026 */
+:root { --accent:#e8d77d; --accent-hover:#f3e7a5; --panel:#202321; --panel-soft:#252926; --line:#3a403a; --radius:14px; }
+body { font-size:15px; letter-spacing:.005em; }
+.app-shell { background:radial-gradient(ellipse at 78% -12%,#30352d 0,transparent 38%),var(--bg); }
+.sidebar { background:rgba(18,20,18,.96); border-right-color:#343a33; }
+.brand-row { padding-bottom:28px; }
+.brand-mark { border-radius:11px; box-shadow:0 5px 18px #e8d77d20; }
+.workspace-switcher { border-color:#454b42; background:linear-gradient(135deg,#252a25,#1b1e1b); padding:12px 10px; }
+.workspace-avatar { background:#e8d77d; }
+.nav-label { margin-top:30px; }
+.nav-item { min-height:46px; border-radius:10px; font-size:14px; }
+.nav-item-active { background:#34372a; box-shadow:inset 3px 0 0 var(--accent); }
+.topbar { position:sticky; top:0; z-index:20; height:66px; backdrop-filter:blur(16px); background:#171816ef; border-bottom-color:#363b35; }
+.connection-pill { min-height:36px; border-color:#465044; background:#202820; color:#d4ddce; font-size:12px; }
+.connection-dot { background:#91c79b; box-shadow:0 0 0 3px #91c79b22; }
+.page-content { padding-top:34px; }
+.page-heading { margin-bottom:26px; }
+.page-heading h1 { font-size:clamp(26px,2.6vw,36px); letter-spacing:-1.15px; }
+.page-heading p { max-width:720px; font-size:14px; }
+.eyebrow { font-size:10px; letter-spacing:1.5px; }
+.heading-date { background:#202321; border-color:#41473f; font-size:12px; }
+.stats-grid { gap:12px; margin-bottom:27px; }
+.stat-card { min-height:98px; padding:16px; border-radius:13px; background:linear-gradient(145deg,#252a26,#1e211f); border-color:#3c433c; }
+.stat-yellow { background:linear-gradient(135deg,#e8d77d,#d8c56d); border-color:#e8d77d; }
+.stat-blue { background:linear-gradient(145deg,#293b4c,#222f3d); border-color:#3e5367; }
+.stat-label { font-size:10px; letter-spacing:1.1px; }
+.stat-card strong { font-size:29px; }
+.stat-card small { font-size:12px; }
+.stat-draft { min-height:46px; border-radius:11px; font-size:13px; }
+.stat-draft > span,.stat-draft button { font-size:13px; }
+.button { min-height:42px; padding-inline:15px; border-radius:10px; font-size:13px; }
+.button-primary { box-shadow:0 5px 16px #e8d77d18; }
+.icon-button { width:40px; height:40px; border-radius:10px; }
+.calendar-card,.day-panel,.library-card,.export-intro-card,.export-info-card,.settings-card,.settings-side-card { border-radius:14px; border-color:#3b423b; box-shadow:0 8px 28px #00000012; }
+.calendar-card,.day-panel { background:#1e211f; }
+.weekday-row { background:#222622; }
+.weekday-row span { font-size:11px; letter-spacing:.9px; }
+.calendar-grid { grid-auto-rows:minmax(100px,1fr); }
+.day-cell { padding:10px 9px 8px; }
+.day-number { width:26px; height:26px; font-size:13px; }
+.calendar-pin { padding:6px; border-radius:7px; font-size:11px; }
+.pin-time { font-size:10px; }
+.more-pins { font-size:11px; }
+.calendar-legend { font-size:12px; padding:12px 15px; }
+.day-panel { padding:18px 16px 14px; }
+.day-panel-header h3 { font-size:19px; }
+.day-pin-row { min-height:58px; border-radius:10px; padding:9px; }
+.day-pin-info b { font-size:12px; }
+.day-pin-info small { font-size:11px; }
+.integration-note { padding:15px 16px; border-radius:12px; background:linear-gradient(110deg,#292b22,#222522); }
+.integration-note b { font-size:14px; }
+.integration-note p { font-size:12px; }
+.search-field,.filter-group { min-height:44px; border-radius:10px; }
+.search-field input,.filter-group select { font-size:14px; }
+.library-grid { gap:16px; }
+.library-card { background:#202321; }
+.library-image-button .pin-thumb { height:190px; }
+.library-card-body { padding:14px; }
+.library-board { font-size:11px; }
+.library-title { font-size:15px; }
+.library-card-body p { font-size:12px; }
+.library-card-footer,.library-card-footer button { font-size:11px; }
+.status-badge { min-height:24px; font-size:11px; padding-inline:9px; }
+.export-intro-card { padding:24px; background:radial-gradient(circle at 4% 50%,#393a2b 0,#252820 25%,#202321 65%); }
+.export-copy h2 { font-size:23px; }
+.export-copy p,.export-info-card p,.export-warning p { font-size:12px; }
+.settings-label b { font-size:14px; }
+.settings-label small,.settings-side-card p { font-size:12px; }
+.form-input,.form-select,.form-textarea,.input-with-icon input { min-height:44px; font-size:14px; border-radius:9px; }
+.form-textarea { min-height:110px; }
+.pin-editor { border:1px solid #454c43; border-radius:18px; box-shadow:0 24px 90px #0009; }
+.editor-header h2 { font-size:23px; }
+.form-label { font-size:14px; }
+.page-footer { padding-top:24px; font-size:11px; }
+@media (max-width:900px) { .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .stat-draft { grid-column:1/-1; } .schedule-layout { grid-template-columns:minmax(0,1fr) 230px; } }
+@media (max-width:700px) {
+ .topbar { position:sticky; top:0; height:60px; padding-inline:14px; gap:9px; }
+ .topbar-context { gap:6px; font-size:12px; } .topbar-actions { gap:7px; }
+ .connection-pill { max-width:48vw; min-height:32px; overflow:hidden; padding:6px 8px; font-size:10px; white-space:nowrap; text-overflow:ellipsis; }
+ .button-top { min-height:38px; padding-inline:10px; font-size:11px; }
+ .page-content { padding:22px 14px 30px; }
+ .page-heading { align-items:flex-start; flex-direction:column; gap:12px; margin-bottom:18px; }
+ .page-heading h1 { font-size:27px; } .page-heading p { font-size:13px; } .heading-date { font-size:11px; }
+ .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-bottom:20px; }
+ .stat-card { min-height:88px; padding:12px; } .stat-card strong { font-size:26px; } .stat-label { font-size:9px; } .stat-card small { font-size:10px; }
+ .stat-draft { grid-column:1/-1; flex-wrap:wrap; padding:10px 12px; gap:8px; }
+ .section-toolbar { align-items:flex-start; flex-direction:column; }
+ .calendar-nav { width:100%; gap:6px; } .calendar-nav h2 { min-width:0; margin-left:auto; font-size:15px; text-align:right; }
+ .toolbar-actions { width:100%; display:grid; grid-template-columns:1fr 1fr; }
+ .toolbar-actions .button { min-height:42px; font-size:12px; }
+ .schedule-layout { grid-template-columns:minmax(0,1fr); gap:12px; }
+ .calendar-card { overflow-x:auto; } .weekday-row,.calendar-grid { min-width:560px; }
+ .calendar-grid { grid-auto-rows:minmax(82px,1fr); } .day-cell { padding:7px 5px; }
+ .calendar-pin { display:block; padding:5px 4px; font-size:10px; }
+ .pin-time { display:block; margin-bottom:2px; font-size:9px; }
+ .calendar-pin-title { display:block; white-space:normal; line-height:1.25; }
+ .drag-grip,.drag-hint { display:none; } .calendar-legend { gap:9px; font-size:10px; }
+ .day-panel { min-height:auto; }
+ .library-toolbar { display:grid; grid-template-columns:1fr; }
+ .search-field { min-width:0; width:100%; } .filter-group { width:100%; } .filter-group select { flex:1; width:auto; }
+ .library-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+ .library-image-button .pin-thumb { height:150px; } .library-card-body { padding:10px; }
+ .library-title { font-size:13px; } .library-card-body p { font-size:11px; }
+ .library-card-footer { align-items:flex-start; flex-direction:column; }
+ .export-intro-card { grid-template-columns:1fr; gap:13px; padding:17px; }
+ .export-illustration { width:62px; height:62px; } .export-actions { width:100%; min-width:0; }
+ .export-actions .button { width:100%; justify-content:center; } .export-lower-grid { grid-template-columns:1fr; }
+ .backup-card { padding:13px; } .settings-layout { grid-template-columns:1fr; }
+ .pin-editor { width:min(100%,100vw - 16px); max-height:calc(100dvh - 16px); margin:8px; border-radius:15px; }
+ .editor-header { position:sticky; top:0; z-index:2; background:#202220; }
+ .editor-footer { position:sticky; bottom:0; z-index:2; background:#202220; padding:12px 0 max(12px,env(safe-area-inset-bottom)); }
+ .editor-footer-actions { width:100%; display:grid; grid-template-columns:1fr 1.2fr; }
+ .editor-footer-actions .button { min-height:44px; } .form-two-col { grid-template-columns:1fr; }
+ .backup-actions { display:grid; grid-template-columns:1fr; width:100%; }
+ .backup-actions .button,.backup-upload { width:100%; justify-content:center; }
+}
+@media (max-width:390px) { .connection-pill { display:none; } .library-grid { grid-template-columns:1fr; } .library-image-button .pin-thumb { height:210px; } }
