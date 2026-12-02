@@ -344,7 +344,7 @@ export default function Home() {
 
   useEffect(() => {
     const url = new URL(window.location.href);
-    if (url.searchParams.get("add-editorial") !== EDITORIAL_IMPORT_KEY) return;
+    if (url.searchParams.get("add-editorial") !== EDITORIAL_IMPORT_KEY || activeBrandId !== "the-launch-era") return;
     restoreEditorialDrafts();
     url.searchParams.delete("add-editorial");
     window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
