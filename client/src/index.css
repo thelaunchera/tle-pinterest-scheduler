@@ -766,3 +766,5 @@ body { font-size:15px; letter-spacing:.005em; }
   .instagram-post-card h3 { font-size: 16px; }
   .instagram-post-hook { min-height: 0; }
 }
+
+.page-content:has(.instagram-section) > .stats-grid { display: none; }
