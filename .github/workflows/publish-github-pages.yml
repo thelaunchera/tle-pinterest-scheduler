@@ -73,11 +73,18 @@ jobs:
           commit_message: 'Publish PinPilot static site from ${{ github.sha }}'
 
       - name: Sync compiled site to the configured Pages root on main
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./dist/public
-          publish_branch: main
-          keep_files: true
-          enable_jekyll: false
-          commit_message: 'Sync PinPilot Pages build from ${{ github.sha }}'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git clone --depth 1 "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" /tmp/pinpilot-pages-root
+          cp -a dist/public/. /tmp/pinpilot-pages-root/
+          cd /tmp/pinpilot-pages-root
+          git add -A
+          if git diff --cached --quiet; then
+            echo "GitHub Pages root already matches the compiled site."
+            exit 0
+          fi
+          git commit -m "Sync PinPilot Pages build from ${GITHUB_SHA}"
+          git push origin HEAD:main
