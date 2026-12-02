@@ -53,7 +53,7 @@ export const BRAND_PROFILES: BrandProfile[] = [
     name: "The Self Love Gym",
     shortName: "Self Love Gym",
     description: "Fitness para principiantes, movimiento y hábitos saludables.",
-    metricoolBrandName: "The Self love Gym",
+    metricoolBrandName: "Pop & Peel Studio",
     pinterestAccount: "@thelauncherashop",
   },
   {
@@ -61,7 +61,7 @@ export const BRAND_PROFILES: BrandProfile[] = [
     name: "Pop & Peel Studio",
     shortName: "Pop & Peel",
     description: "Stickers, tarjetas digitales, colecciones y creatividad.",
-    metricoolBrandName: "The Self love Gym",
+    metricoolBrandName: "Pop & Peel Studio",
     pinterestAccount: "@thelauncherashop",
   },
   {
