@@ -69,6 +69,10 @@ import {
   zonedDateKey,
   zonedDateTimeKey,
   zonedTime,
+  BRAND_PROFILES,
+  readActiveBrandId,
+  saveActiveBrandId,
+  type BrandId,
   type PinterestPin,
   type PlannerSettings,
   type PinPilotBackup,
@@ -285,8 +289,10 @@ function interleaveBoards(pins: PinterestPin[]): PinterestPin[] {
 
 export default function Home() {
   const [activeSection, setActiveSection] = useState<Section>("schedule");
-  const [pins, setPins] = useState<PinterestPin[]>(readPins);
-  const [settings, setSettings] = useState<PlannerSettings>(readSettings);
+  const [activeBrandId, setActiveBrandId] = useState<BrandId>(readActiveBrandId);
+  const activeBrand = BRAND_PROFILES.find(profile => profile.id === activeBrandId) ?? BRAND_PROFILES[0];
+  const [pins, setPins] = useState<PinterestPin[]>(() => readPins(activeBrandId));
+  const [settings, setSettings] = useState<PlannerSettings>(() => readSettings(activeBrandId));
   const [selectedDate, setSelectedDate] = useState(() => dateFromDateKey(zonedDateKey(new Date(), settings.timezone)));
   const [shownMonth, setShownMonth] = useState(() => startOfMonth(dateFromDateKey(zonedDateKey(new Date(), settings.timezone))));
   const [calendarView, setCalendarView] = useState<CalendarView>("month");
@@ -302,21 +308,21 @@ export default function Home() {
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
   useEffect(() => {
-    if (!savePins(pins)) {
+    if (!savePins(pins, activeBrandId)) {
       toast.error("No se pudo guardar. El almacenamiento del navegador podría estar lleno.");
     }
-  }, [pins]);
+  }, [pins, activeBrandId]);
 
   useEffect(() => {
-    if (!saveSettings(settings)) toast.error("No se pudieron guardar tus preferencias.");
-  }, [settings]);
+    if (!saveSettings(settings, activeBrandId)) toast.error("No se pudieron guardar tus preferencias.");
+  }, [settings, activeBrandId]);
 
   // The user's live Notion editorial sources are now the sole initial PinPilot content.
   // Optional link/button can re-add missing approved-source drafts, never overwrite edits.
   const restoreEditorialDrafts = () => {
-    const allExisting = mergeEditorial2026Pins(readPins());
+    const allExisting = mergeEditorial2026Pins(readPins(activeBrandId));
     const merged = mergeOriginalCarousels(allExisting.pins);
-    if (!savePins(merged.pins)) {
+    if (!savePins(merged.pins, activeBrandId)) {
       toast.error("No se pudieron guardar los borradores. Revisa el espacio del navegador.");
       return;
     }
@@ -391,6 +397,28 @@ export default function Home() {
       return matchesStatus && matchesQuery;
     });
   }, [pins, searchText, libraryFilter]);
+
+  const switchBrand = (brandId: BrandId) => {
+    if (brandId === activeBrandId) return;
+    const nextSettings = readSettings(brandId);
+    const nextToday = dateFromDateKey(zonedDateKey(new Date(), nextSettings.timezone));
+    if (!saveActiveBrandId(brandId)) {
+      toast.error("No se pudo guardar la marca activa en este navegador.");
+      return;
+    }
+    setEditorOpen(false);
+    setEditingId(null);
+    setForm(EMPTY_FORM);
+    setPins(readPins(brandId));
+    setSettings(nextSettings);
+    setActiveBrandId(brandId);
+    setSelectedDate(nextToday);
+    setShownMonth(startOfMonth(nextToday));
+    setSearchText("");
+    setLibraryFilter("all");
+    setActiveSection("schedule");
+    setIsMobileNavOpen(false);
+  };
 
   const setSetting = <K extends keyof PlannerSettings>(key: K, value: PlannerSettings[K]) => {
     setSettings(previous => ({ ...previous, [key]: value }));
@@ -597,7 +625,7 @@ export default function Home() {
     const href = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = href;
-    anchor.download = `pinpilot-pines-${todayKey}.csv`;
+    anchor.download = "pinpilot-" + activeBrandId + "-pines-" + todayKey + ".csv";
     anchor.click();
     URL.revokeObjectURL(href);
     const exportedIds = new Set(rows.map(pin => pin.id));
@@ -606,6 +634,10 @@ export default function Home() {
   };
 
   const downloadMetricoolCsv = () => {
+    if (!activeBrand.metricoolBrandName || !activeBrand.pinterestAccount) {
+      toast.error("Esta marca todavía no tiene una cuenta de Pinterest asignada en Metricool. Conecta su Pinterest y crea una marca separada en Metricool antes de importar publicaciones.");
+      return;
+    }
     const scheduled = pins.filter(pin => pin.status === "scheduled" && pin.scheduledAt);
     if (!scheduled.length) {
       toast.message("No hay pines programados para exportar a Metricool.");
@@ -649,7 +681,7 @@ export default function Home() {
       "Pinterest Board": pin.board,
       "Pinterest Pin Title": pin.title.slice(0, 100),
       "Pinterest Pin Link": pin.link,
-      "Brand Name": "The Self love Gym",
+      "Brand Name": activeBrand.metricoolBrandName,
     });
     const csv = [headers, ...ready.map(({ pin, imageUrl }) => {
       const row = values(pin, imageUrl);
@@ -659,7 +691,7 @@ export default function Home() {
     const href = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = href;
-    anchor.download = `pinpilot-metricool-pinterest-${todayKey}.csv`;
+    anchor.download = "pinpilot-" + activeBrandId + "-metricool-pinterest-" + todayKey + ".csv";
     anchor.click();
     URL.revokeObjectURL(href);
     const skipped = scheduled.length - ready.length;
@@ -672,7 +704,7 @@ export default function Home() {
     const href = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = href;
-    anchor.download = `pinpilot-respaldo-${todayKey}.json`;
+    anchor.download = "pinpilot-" + activeBrandId + "-respaldo-" + todayKey + ".json";
     anchor.click();
     URL.revokeObjectURL(href);
     toast.success(`Respaldo completo descargado: ${pins.length} ${pins.length === 1 ? "pin" : "pines"}, ajustes e imágenes locales.`);
@@ -699,12 +731,12 @@ export default function Home() {
     const nextPins = mode === "replace"
       ? pendingBackup.pins
       : [...pins, ...pendingBackup.pins.filter(pin => !currentIds.has(pin.id))];
-    if (!savePins(nextPins)) {
+    if (!savePins(nextPins, activeBrandId)) {
       toast.error("No se pudo restaurar: el almacenamiento del navegador está lleno. No se cambiaron los pines visibles.");
       return;
     }
     if (mode === "replace" && !saveSettings(pendingBackup.settings)) {
-      savePins(pins);
+      savePins(pins, activeBrandId);
       toast.error("No se pudieron guardar los ajustes. Se conservaron los datos actuales.");
       return;
     }
@@ -741,11 +773,16 @@ export default function Home() {
           <div className="brand-name">pinpilot<span>.</span><small>STUDIO</small></div>
           <button className="icon-button sidebar-close" aria-label="Cerrar menú" onClick={() => setIsMobileNavOpen(false)}><X size={18} /></button>
         </div>
-        <button className="workspace-switcher" onClick={() => setActiveSection("settings")}>
-          <span className="workspace-avatar">{(settings.accountName.trim()[0] || "P").toUpperCase()}</span>
-          <span className="workspace-copy"><b>{settings.accountName || "Mi cuenta"}</b><small>Planificador personal</small></span>
+        <div className="workspace-switcher">
+          <span className="workspace-avatar">{activeBrand.shortName.slice(0, 1)}</span>
+          <label className="workspace-copy"><b>MARCA ACTIVA</b>
+            <select className="workspace-select" aria-label="Cambiar marca" value={activeBrandId} onChange={event => switchBrand(event.target.value as BrandId)}>
+              {BRAND_PROFILES.map(profile => <option key={profile.id} value={profile.id}>{profile.name}</option>)}
+            </select>
+            <small>{activeBrand.description}</small>
+          </label>
           <ChevronDown size={15} />
-        </button>
+        </div>
         <div className="nav-label">ESPACIO DE TRABAJO</div>
         <nav className="side-nav" aria-label="Navegación principal">
           {navItems.map(item => {
@@ -782,7 +819,7 @@ export default function Home() {
           <button className="icon-button mobile-menu" aria-label="Abrir menú" onClick={() => setIsMobileNavOpen(true)}><Menu size={20} /></button>
           <div className="topbar-context"><span>PinPilot</span><span className="crumb-divider">/</span><b>{navItems.find(item => item.id === activeSection)?.label}</b></div>
           <div className="topbar-actions">
-            <span className="connection-pill"><span className="connection-dot" /> Metricool · @thelauncherashop</span>
+            <span className="connection-pill"><span className="connection-dot" /> {activeBrandId === "self-love-gym" ? "Metricool · @thelauncherashop" : activeBrandId === "pop-and-peel" ? "Instagram @popandpeelstudio · Pinterest pendiente" : "Archivo · sin conexión asignada"}</span>
             <button className="button button-primary button-top" onClick={openNewPin}><Plus size={16} /> Añadir pin</button>
           </div>
         </header>
@@ -792,22 +829,24 @@ export default function Home() {
             <div>
               <div className="eyebrow"><span className="eyebrow-line" /> TU ESTUDIO DE CONTENIDO</div>
               <h1>{sectionTitle[activeSection]}</h1>
-              <p>{activeSection === "schedule" ? "Organiza, prepara y programa tus ideas para Pinterest desde un solo lugar." : activeSection === "library" ? "Tus borradores y pines programados, ordenados para volver a ellos." : activeSection === "export" ? "Descarga tu contenido y continúa el flujo donde ya trabajas." : "Define cuándo y cómo quieres compartir nuevas ideas."}</p>
+              <p>{activeSection === "schedule" ? `Calendario independiente de ${activeBrand.name}; sus publicaciones y tableros no se mezclan con otras marcas.` : activeSection === "library" ? `Borradores y pines de ${activeBrand.name}, separados del resto de tus espacios.` : activeSection === "export" ? "Descarga contenido de esta marca y continúa el flujo de publicación en Metricool." : "Define el ritmo y los tableros de esta marca."}</p>
             </div>
             <div className="heading-date"><CalendarDays size={16} /><span>{format(todayDate, "EEEE, d 'de' MMMM", { locale: es })}</span></div>
           </div>
 
-          <section className="backup-card" aria-label="Centro Editorial de The Launch Era">
-            <div className="backup-card-heading">
-              <span className="small-card-icon"><Sparkles size={17} /></span>
-              <div><b>Centro Editorial · The Launch Era</b><p>Websites, menús digitales, freebies y 12 carruseles de personajes. Las referencias a web con IA se conservan para editar después. Nada se programa automáticamente.</p></div>
-            </div>
-            <div className="backup-actions">
-              <button className="button button-secondary" onClick={restoreEditorialDrafts}>
-                <Plus size={15} /> Recuperar posts y carruseles
-              </button>
-            </div>
-          </section>
+          {activeBrandId === "the-launch-era" && (
+            <section className="backup-card" aria-label="Centro Editorial de The Launch Era">
+              <div className="backup-card-heading">
+                <span className="small-card-icon"><Sparkles size={17} /></span>
+                <div><b>Centro Editorial · The Launch Era</b><p>Websites, menús digitales, freebies y 12 carruseles de personajes. Las referencias a web con IA se conservan para editar después. Nada se programa automáticamente.</p></div>
+              </div>
+              <div className="backup-actions">
+                <button className="button button-secondary" onClick={restoreEditorialDrafts}>
+                  <Plus size={15} /> Recuperar posts y carruseles
+                </button>
+              </div>
+            </section>
+          )}
 
           <section className="stats-grid" aria-label="Resumen del calendario">
             <div className="stat-card stat-yellow"><span className="stat-label">EN COLA</span><strong>{scheduledPins.length}</strong><small>pines programados</small><span className="stat-symbol"><CalendarDays size={17} /></span></div>
@@ -943,14 +982,14 @@ export default function Home() {
 
           {activeSection === "export" && (
             <section className="export-section">
-              <div className="export-intro-card"><div className="export-illustration"><FileSpreadsheet size={32} /><span>CSV</span></div><div className="export-copy"><span className="eyebrow">EXPORTAR CONTENIDO</span><h2>Un archivo, todo listo.</h2><p>Prepara un archivo compatible con la importación de Metricool para programar tus pines de Pinterest con imagen, tablero, título, enlace y horario.</p></div><div className="export-actions"><button className="button button-primary" onClick={downloadMetricoolCsv}><Download size={16} /> Preparar CSV para Metricool</button><button className="text-button" onClick={() => downloadCsv(false)}>Exportar biblioteca completa <ArrowRight size={14} /></button></div></div>
+              <div className="export-intro-card"><div className="export-illustration"><FileSpreadsheet size={32} /><span>CSV</span></div><div className="export-copy"><span className="eyebrow">EXPORTAR CONTENIDO</span><h2>Un archivo, todo listo.</h2><p>{activeBrand.metricoolBrandName && activeBrand.pinterestAccount ? `Prepara un archivo para ${activeBrand.name} usando la conexión Pinterest ${activeBrand.pinterestAccount} de Metricool.` : `La biblioteca de ${activeBrand.name} funciona por separado. Para importar publicaciones, primero conecta su propia cuenta de Pinterest como una marca independiente en Metricool.`}</p></div><div className="export-actions"><button className="button button-primary" onClick={downloadMetricoolCsv}><Download size={16} /> Preparar CSV para Metricool</button><button className="text-button" onClick={() => downloadCsv(false)}>Exportar biblioteca completa <ArrowRight size={14} /></button></div></div>
               <div className="backup-card">
                 <div className="backup-card-heading"><span className="small-card-icon"><Download size={17} /></span><div><b>Respaldo completo para migrar</b><p>El JSON conserva pines, horarios, ajustes e imágenes subidas; el CSV no incluye los bytes de las imágenes locales.</p></div></div>
                 <div className="backup-actions"><button className="button button-primary" onClick={downloadFullBackup}><Download size={15} /> Descargar respaldo completo</button><label className="button button-secondary upload-button backup-upload"><Upload size={15} /> Importar respaldo JSON<input type="file" accept=".json,application/json" onChange={handleBackupFileUpload} /></label></div>
                 <small className="backup-privacy">Guarda el JSON en un lugar privado: puede contener imágenes y contenido de tus pines.</small>
               </div>
               <div className="export-lower-grid"><div className="export-info-card"><span className="small-card-icon"><FileSpreadsheet size={17} /></span><div><b>Campos incluidos</b><p>Título, descripción, enlace, tablero, fecha, hora, referencia de imagen y estado. Las imágenes subidas se exportan por separado.</p></div></div><div className="export-info-card"><span className="small-card-icon"><CheckCircle2 size={17} /></span><div><b>Privado en tu navegador</b><p>Tus borradores permanecen en este navegador. Al usar ChatGPT se copia un prompt al portapapeles; tú decides cuándo pegarlo en tu cuenta.</p></div></div></div>
-              <div className="export-warning"><span><ExternalLink size={16} /></span><p><b>Cómo publicar:</b> en Metricool abre Planificación → menú de opciones → Importar CSV. Sube el archivo, revisa la vista previa y confirma. Solo se exportan pines programados con imagen pública HTTPS y tablero. Las imágenes subidas directamente a PinPilot no se incluyen como archivo público.</p></div>
+              <div className="export-warning"><span><ExternalLink size={16} /></span><p><b>Conexión de esta marca:</b> {activeBrand.metricoolBrandName && activeBrand.pinterestAccount ? `Metricool identifica esta marca como ${activeBrand.metricoolBrandName} y tiene Pinterest ${activeBrand.pinterestAccount} conectado. En Planificación → Importar CSV, revisa la vista previa y confirma. Solo se incluyen imágenes HTTPS públicas y tableros.` : `Metricool todavía no muestra una marca de Pinterest propia para ${activeBrand.name}. La biblioteca y el calendario ya están separados, pero no se enviarán CSV a otra marca por error. Conecta su Pinterest y crea esa marca en Metricool para activar la importación.`}</p></div>
               <div className="export-table-card"><div className="subsection-heading"><div><h3>Vista previa</h3><p>Contenido que se incluirá en la descarga</p></div><span className="table-count">{pins.filter(pin => pin.status !== "published").length} filas</span></div><div className="table-scroll"><table><thead><tr><th>Pin</th><th>Tablero</th><th>Fecha prevista</th><th>Estado</th></tr></thead><tbody>{pins.filter(pin => pin.status !== "published").slice(0, 8).map(pin => <tr key={pin.id}><td><span className="table-pin"><PinThumb pin={pin} compact /><b>{pin.title || "Pin sin título"}</b></span></td><td>{pin.board || "—"}</td><td>{dateCaption(pin.scheduledAt, settings.timezone)}</td><td><span className={`status-badge ${statusClass[pin.status]}`}>{statusText[pin.status]}</span></td></tr>)}</tbody></table></div></div>
             </section>
           )}
