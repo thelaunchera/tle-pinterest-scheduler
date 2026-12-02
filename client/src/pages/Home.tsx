@@ -735,7 +735,7 @@ export default function Home() {
       toast.error("No se pudo restaurar: el almacenamiento del navegador está lleno. No se cambiaron los pines visibles.");
       return;
     }
-    if (mode === "replace" && !saveSettings(pendingBackup.settings)) {
+    if (mode === "replace" && !saveSettings(pendingBackup.settings, activeBrandId)) {
       savePins(pins, activeBrandId);
       toast.error("No se pudieron guardar los ajustes. Se conservaron los datos actuales.");
       return;
