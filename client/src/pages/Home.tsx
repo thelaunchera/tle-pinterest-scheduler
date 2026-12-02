@@ -681,7 +681,7 @@ export default function Home() {
       "Pinterest Board": pin.board,
       "Pinterest Pin Title": pin.title.slice(0, 100),
       "Pinterest Pin Link": pin.link,
-      "Brand Name": activeBrand.metricoolBrandName,
+      "Brand Name": activeBrand.metricoolBrandName ?? "",
     });
     const csv = [headers, ...ready.map(({ pin, imageUrl }) => {
       const row = values(pin, imageUrl);
