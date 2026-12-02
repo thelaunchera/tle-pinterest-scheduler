@@ -61,8 +61,8 @@ export const BRAND_PROFILES: BrandProfile[] = [
     name: "Pop & Peel Studio",
     shortName: "Pop & Peel",
     description: "Stickers, tarjetas digitales, colecciones y creatividad.",
-    metricoolBrandName: null,
-    pinterestAccount: null,
+    metricoolBrandName: "The Self love Gym",
+    pinterestAccount: "@thelauncherashop",
   },
   {
     id: "the-launch-era",
