@@ -10,9 +10,10 @@
 
 ## Límite de conexión confirmado
 - [x] Metricool devuelve una marca `The Self love Gym` con Pinterest `thelauncherashop` e Instagram `popandpeelstudio`.
-- [ ] Crear/conectar una marca Pinterest separada de Pop & Peel Studio en Metricool antes de activar su CSV de Pinterest.
-- [ ] Verificar los tableros Pinterest reales de Pop & Peel Studio y añadirlos a sus ajustes.
-- [ ] La conexión directa PinPilot–Metricool mediante API sigue pendiente; el flujo disponible para el destino conectado es importación CSV revisada en Metricool.
+- [x] Ambas marcas pueden preparar CSV para la misma cuenta Pinterest compartida `@thelauncherashop`.
+- [x] Mantener Instagram `@popandpeelstudio` como única conexión de Instagram en Metricool; no asignarla a The Self Love Gym.
+- [ ] La conexión directa PinPilot–Metricool mediante API sigue pendiente; el flujo disponible es importación CSV revisada en Metricool.
+- [ ] Confirmar los nombres exactos de los tableros que se usarán para cada marca en la cuenta Pinterest compartida.
 
 ## Funciones anteriores conservadas
 
