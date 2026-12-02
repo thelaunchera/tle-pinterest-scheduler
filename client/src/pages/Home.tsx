@@ -29,6 +29,7 @@ import {
   Filter,
   GripVertical,
   ImagePlus,
+  Instagram,
   LayoutGrid,
   LibraryBig,
   Link2,
@@ -78,8 +79,9 @@ import {
   type PinPilotBackup,
   type PinStatus,
 } from "@/lib/pinpilot";
+import { readInstagramDrafts, saveInstagramDrafts, type InstagramDraft } from "@/lib/instagram-content";
 
-type Section = "schedule" | "library" | "export" | "settings";
+type Section = "schedule" | "library" | "instagram" | "export" | "settings";
 type CalendarView = "month" | "week";
 type PinForm = Omit<PinterestPin, "id" | "exported">;
 
@@ -292,6 +294,7 @@ export default function Home() {
   const [activeBrandId, setActiveBrandId] = useState<BrandId>(readActiveBrandId);
   const activeBrand = BRAND_PROFILES.find(profile => profile.id === activeBrandId) ?? BRAND_PROFILES[0];
   const [pins, setPins] = useState<PinterestPin[]>(() => readPins(activeBrandId));
+  const [instagramDrafts, setInstagramDrafts] = useState<InstagramDraft[]>(readInstagramDrafts);
   const [settings, setSettings] = useState<PlannerSettings>(() => readSettings(activeBrandId));
   const [selectedDate, setSelectedDate] = useState(() => dateFromDateKey(zonedDateKey(new Date(), settings.timezone)));
   const [shownMonth, setShownMonth] = useState(() => startOfMonth(dateFromDateKey(zonedDateKey(new Date(), settings.timezone))));
@@ -316,6 +319,10 @@ export default function Home() {
   useEffect(() => {
     if (!saveSettings(settings, activeBrandId)) toast.error("No se pudieron guardar tus preferencias.");
   }, [settings, activeBrandId]);
+
+  useEffect(() => {
+    if (!saveInstagramDrafts(instagramDrafts)) toast.error("No se pudieron guardar los borradores de Instagram.");
+  }, [instagramDrafts]);
 
   // The user's live Notion editorial sources are now the sole initial PinPilot content.
   // Optional link/button can re-add missing approved-source drafts, never overwrite edits.
@@ -754,6 +761,7 @@ export default function Home() {
   const navItems: { id: Section; label: string; icon: typeof CalendarDays }[] = [
     { id: "schedule", label: "Calendario", icon: CalendarDays },
     { id: "library", label: "Biblioteca", icon: LibraryBig },
+    { id: "instagram", label: "Instagram", icon: Instagram },
     { id: "export", label: "Exportar", icon: ArrowDownToLine },
     { id: "settings", label: "Ajustes", icon: Settings2 },
   ];
@@ -761,6 +769,7 @@ export default function Home() {
   const sectionTitle: Record<Section, string> = {
     schedule: "Tu contenido, a tiempo.",
     library: "Ideas listas para crecer.",
+    instagram: "Contenido de Instagram, en orden.",
     export: "Lleva tus pines contigo.",
     settings: "Ajusta el ritmo a tu marca.",
   };
@@ -829,7 +838,7 @@ export default function Home() {
             <div>
               <div className="eyebrow"><span className="eyebrow-line" /> TU ESTUDIO DE CONTENIDO</div>
               <h1>{sectionTitle[activeSection]}</h1>
-              <p>{activeSection === "schedule" ? `Calendario independiente de ${activeBrand.name}; sus publicaciones y tableros no se mezclan con otras marcas.` : activeSection === "library" ? `Borradores y pines de ${activeBrand.name}, separados del resto de tus espacios.` : activeSection === "export" ? "Descarga contenido de esta marca y continúa el flujo de publicación en Metricool." : "Define el ritmo y los tableros de esta marca."}</p>
+              <p>{activeSection === "schedule" ? `Calendario independiente de ${activeBrand.name}; sus publicaciones y tableros no se mezclan con otras marcas.` : activeSection === "library" ? `Borradores y pines de ${activeBrand.name}, separados del resto de tus espacios.` : activeSection === "instagram" ? "Borradores de Instagram importados desde el calendario editorial de Pop & Peel en Notion." : activeSection === "export" ? "Descarga contenido de esta marca y continúa el flujo de publicación en Metricool." : "Define el ritmo y los tableros de esta marca."}</p>
             </div>
             <div className="heading-date"><CalendarDays size={16} /><span>{format(todayDate, "EEEE, d 'de' MMMM", { locale: es })}</span></div>
           </div>
@@ -977,6 +986,27 @@ export default function Home() {
               ) : (
                 <div className="large-empty"><span><LibraryBig size={24} /></span><h3>No encontramos pines</h3><p>Prueba otra búsqueda o crea un borrador para empezar.</p><button className="button button-primary" onClick={openNewPin}><Plus size={15} /> Crear pin</button></div>
               )}
+            </section>
+          )}
+
+          {activeSection === "instagram" && (
+            <section className="instagram-section">
+              {activeBrandId === "pop-and-peel" ? <>
+                <div className="instagram-import-banner">
+                  <div><span className="eyebrow">IMPORTADO DESDE NOTION</span><h2>Pop &amp; Peel Studio · Instagram</h2><p>60 publicaciones del calendario editorial, organizadas por fecha y formato. Se mantienen separadas de los pines de Pinterest.</p></div>
+                  <a className="button button-secondary" href="https://app.notion.com/p/426a68f2ee6e8194b5f5dfcc0d71366f" target="_blank" rel="noopener noreferrer"><ExternalLink size={15}/> Abrir calendario en Notion</a>
+                </div>
+                <div className="instagram-stats"><div><strong>{instagramDrafts.length}</strong><span>Publicaciones importadas</span></div><div><strong>{instagramDrafts.filter(post => post.format === "Single post").length}</strong><span>Posts individuales</span></div><div><strong>{instagramDrafts.filter(post => post.format === "Carousel").length}</strong><span>Carruseles</span></div><div><strong>{instagramDrafts.filter(post => post.format === "Reel").length}</strong><span>Reels</span></div></div>
+                <div className="instagram-post-grid">
+                  {instagramDrafts.map(post => <article className="instagram-post-card" key={post.id}>
+                    <div className="instagram-post-top"><span className={`instagram-format instagram-format-${post.format === "Reel" ? "reel" : post.format === "Carousel" ? "carousel" : "single"}`}>{post.format === "Single post" ? "Post" : post.format}</span><span className="instagram-post-date">{format(dateFromDateKey(post.date), "d MMM yyyy", { locale: es })}</span></div>
+                    <h3>{post.title}</h3><p className="instagram-post-hook">{post.hook}</p>
+                    <div className="instagram-post-meta"><span>{post.objective}</span><span>{post.hasArtwork ? "Arte en Notion" : "Arte pendiente"}</span></div>
+                    <div className="instagram-post-footer"><a href={post.sourceUrl} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/> Abrir caption y arte</a><select aria-label={`Estado de ${post.title}`} value={post.status} onChange={event => setInstagramDrafts(previous => previous.map(item => item.id === post.id ? { ...item, status: event.target.value as InstagramDraft["status"] } : item))}><option value="draft">Borrador</option><option value="ready">Listo para revisar</option><option value="published">Publicado</option></select></div>
+                  </article>)}
+                </div>
+                <p className="instagram-import-note">Los captions completos y los archivos originales siguen en sus fichas de Notion; usa “Abrir caption y arte” para consultarlos. Estos elementos se importaron como borradores: PinPilot no publicó ni programó nada en Instagram.</p>
+              </> : <div className="large-empty"><span><Instagram size={24}/></span><h3>Instagram de Pop &amp; Peel</h3><p>Este calendario pertenece únicamente a Pop &amp; Peel Studio. No se mezcla con The Self Love Gym.</p><button className="button button-secondary" onClick={() => switchBrand("pop-and-peel")}>Cambiar a Pop &amp; Peel</button></div>}
             </section>
           )}
 
