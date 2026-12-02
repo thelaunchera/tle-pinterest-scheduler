@@ -587,3 +587,26 @@ td { font-size: 12px; }
   .page-footer { font-size: 9px; }
 }
 
+
+
+/* Multi-brand workspace switcher */
+.workspace-switcher { min-width: 0; }
+.workspace-copy { flex: 1 1 auto; }
+.workspace-select {
+  width: 100%;
+  min-width: 0;
+  padding: 2px 18px 2px 0;
+  border: 0;
+  outline: 0;
+  color: #f2f1e9;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.workspace-select option { color: #f2f1e9; background: #202220; }
+.workspace-copy small { line-height: 1.35; white-space: normal; }
+@media (max-width: 700px) {
+  .workspace-select { font-size: 14px; min-height: 30px; }
+}
