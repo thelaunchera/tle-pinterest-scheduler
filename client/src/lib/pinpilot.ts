@@ -36,9 +36,62 @@ export type PinPilotBackup = {
   settings: PlannerSettings;
 };
 
+export type BrandId = "self-love-gym" | "pop-and-peel" | "the-launch-era";
+
+export type BrandProfile = {
+  id: BrandId;
+  name: string;
+  shortName: string;
+  description: string;
+  metricoolBrandName: string | null;
+  pinterestAccount: string | null;
+};
+
+export const BRAND_PROFILES: BrandProfile[] = [
+  {
+    id: "self-love-gym",
+    name: "The Self Love Gym",
+    shortName: "Self Love Gym",
+    description: "Fitness para principiantes, movimiento y hábitos saludables.",
+    metricoolBrandName: null,
+    pinterestAccount: null,
+  },
+  {
+    id: "pop-and-peel",
+    name: "Pop & Peel Studio",
+    shortName: "Pop & Peel",
+    description: "Stickers, tarjetas digitales, colecciones y creatividad.",
+    metricoolBrandName: null,
+    pinterestAccount: null,
+  },
+  {
+    id: "the-launch-era",
+    name: "The Launch Era · Archivo",
+    shortName: "The Launch Era",
+    description: "Espacio anterior conservado para no mezclar ni perder sus borradores.",
+    metricoolBrandName: "The Self love Gym",
+    pinterestAccount: "@thelauncherashop",
+  },
+];
+
+const ACTIVE_BRAND_KEY = "pinpilot.active-brand.v1";
+const LEGACY_BRAND_ID: BrandId = "the-launch-era";
 const PINS_KEY = "pinpilot.pins.v1";
 const SETTINGS_KEY = "pinpilot.settings.v1";
 const FLORIDA_TIMEZONE_MIGRATION_KEY = "pinpilot.timezone.florida.v1";
+const scopedKey = (key: string, brandId: BrandId) => brandId === LEGACY_BRAND_ID ? key : `${key}.${brandId}.v1`;
+
+export const readActiveBrandId = (): BrandId => {
+  try {
+    const value = window.localStorage.getItem(ACTIVE_BRAND_KEY);
+    return BRAND_PROFILES.some(profile => profile.id === value) ? value as BrandId : "self-love-gym";
+  } catch { return "self-love-gym"; }
+};
+
+export const saveActiveBrandId = (brandId: BrandId): boolean => {
+  try { window.localStorage.setItem(ACTIVE_BRAND_KEY, brandId); return true; }
+  catch { return false; }
+};
 
 export const DEFAULT_SETTINGS: PlannerSettings = {
   accountName: "The Launch Era · Pinterest",
@@ -47,6 +100,24 @@ export const DEFAULT_SETTINGS: PlannerSettings = {
   postsPerWeek: 3,
   daysOfWeek: [1, 3, 5],
   boards: ["Websites & Digital Menus", "Creative Direction & Product Photos", "Personajes · Websites + IA", "Freebies · Carruseles creativos"],
+};
+
+export const DEFAULT_SETTINGS_BY_BRAND: Record<BrandId, PlannerSettings> = {
+  "self-love-gym": {
+    ...DEFAULT_SETTINGS,
+    accountName: "The Self Love Gym",
+    publishTime: "08:00",
+    postsPerWeek: 3,
+    boards: ["Beginner Workouts", "Home Fitness", "Healthy Habits", "Self Love & Motivation", "Exercise Guides"],
+  },
+  "pop-and-peel": {
+    ...DEFAULT_SETTINGS,
+    accountName: "Pop & Peel Studio",
+    publishTime: "10:00",
+    postsPerWeek: 4,
+    boards: ["Digital Stickers", "Greeting Cards", "Creative Collections", "Small Business Ideas", "Seasonal Designs"],
+  },
+  "the-launch-era": DEFAULT_SETTINGS,
 };
 
 const zonedParts = (value: string | Date, timezone: string) => {
@@ -261,92 +332,82 @@ export const migrateToRealEditorialPins = (existing: PinterestPin[]) => {
   return { ...mergeEditorial2026Pins(keep), removed: removed.length };
 };
 
-export const readPins = (): PinterestPin[] => {
+export const readPins = (brandId: BrandId = LEGACY_BRAND_ID): PinterestPin[] => {
+  const pinsKey = scopedKey(PINS_KEY, brandId);
   try {
-    const raw = window.localStorage.getItem(PINS_KEY);
+    const raw = window.localStorage.getItem(pinsKey);
     const parsed: unknown = raw ? JSON.parse(raw) : [];
     const current = Array.isArray(parsed) ? (parsed as PinterestPin[]) : [];
+
+    // Only the original The Launch Era workspace receives its historical editorial migrations.
+    if (brandId !== LEGACY_BRAND_ID) return current;
+
     const editorialDone = window.localStorage.getItem(EDITORIAL_MIGRATION_KEY) === "done";
     const carouselDone = window.localStorage.getItem(CAROUSEL_MIGRATION_KEY) === "done";
     if (editorialDone && carouselDone) return current;
 
-    // Never replace an edited draft; import only unseen source IDs.
     const basePins = editorialDone ? current : migrateToRealEditorialPins(current).pins;
     const updatedPins = carouselDone ? basePins : mergeOriginalCarousels(basePins).pins;
     if (raw !== null && raw !== JSON.stringify(updatedPins)) {
-      // Keep one local copy of the entire previous library before changing it.
       const backupKey = editorialDone ? CAROUSEL_PREVIOUS_BACKUP_KEY : EDITORIAL_PREVIOUS_BACKUP_KEY;
-      if (window.localStorage.getItem(backupKey) === null) {
-        window.localStorage.setItem(backupKey, raw);
-      }
+      if (window.localStorage.getItem(backupKey) === null) window.localStorage.setItem(backupKey, raw);
     }
-    window.localStorage.setItem(PINS_KEY, JSON.stringify(updatedPins));
+    window.localStorage.setItem(pinsKey, JSON.stringify(updatedPins));
     if (!editorialDone) window.localStorage.setItem(EDITORIAL_MIGRATION_KEY, "done");
     if (!carouselDone) window.localStorage.setItem(CAROUSEL_MIGRATION_KEY, "done");
     return updatedPins;
   } catch {
-    // Preserve the original browser records on storage failure rather than risk data loss.
     try {
-      const raw = window.localStorage.getItem(PINS_KEY);
+      const raw = window.localStorage.getItem(pinsKey);
       const pins: unknown = raw ? JSON.parse(raw) : [];
       return Array.isArray(pins) ? pins as PinterestPin[] : [];
     } catch { return []; }
   }
 };
 
-export const savePins = (pins: PinterestPin[]): boolean => {
+export const savePins = (pins: PinterestPin[], brandId: BrandId = LEGACY_BRAND_ID): boolean => {
   try {
-    window.localStorage.setItem(PINS_KEY, JSON.stringify(pins));
+    window.localStorage.setItem(scopedKey(PINS_KEY, brandId), JSON.stringify(pins));
     return true;
-  } catch {
-    return false;
-  }
+  } catch { return false; }
 };
 
-export const readSettings = (): PlannerSettings => {
+export const readSettings = (brandId: BrandId = LEGACY_BRAND_ID): PlannerSettings => {
+  const settingsKey = scopedKey(SETTINGS_KEY, brandId);
+  const migrationKey = scopedKey(FLORIDA_TIMEZONE_MIGRATION_KEY, brandId);
   try {
-    const raw = window.localStorage.getItem(SETTINGS_KEY);
+    const raw = window.localStorage.getItem(settingsKey);
     if (!raw) {
-      window.localStorage.setItem(FLORIDA_TIMEZONE_MIGRATION_KEY, "done");
-      return DEFAULT_SETTINGS;
+      window.localStorage.setItem(migrationKey, "done");
+      return DEFAULT_SETTINGS_BY_BRAND[brandId];
     }
     const parsed = JSON.parse(raw) as Partial<PlannerSettings>;
-    // Migrate the original Mexico City default once without changing later custom choices.
-    if (!window.localStorage.getItem(FLORIDA_TIMEZONE_MIGRATION_KEY)) {
-      if (parsed.timezone === "America/Mexico_City") {
-        parsed.timezone = "America/New_York";
-      }
-      window.localStorage.setItem(FLORIDA_TIMEZONE_MIGRATION_KEY, "done");
+    if (!window.localStorage.getItem(migrationKey)) {
+      if (parsed.timezone === "America/Mexico_City") parsed.timezone = "America/New_York";
+      window.localStorage.setItem(migrationKey, "done");
     }
-    // Remove only the sample board labels shipped with the old demo workspace.
-    // Retain any real, user-created boards and the user's custom account name.
-    if (!window.localStorage.getItem("pinpilot.editorial-boards-tle-2026.v1")) {
+    if (brandId === LEGACY_BRAND_ID && !window.localStorage.getItem("pinpilot.editorial-boards-tle-2026.v1")) {
       const obsoleteBoards = new Set(["Ideas para desayunos", "Hogar cálido", "Flores y papelería"]);
       const existingBoards = Array.isArray(parsed.boards) ? parsed.boards : [];
       parsed.boards = [...new Set([...existingBoards.filter(board => !obsoleteBoards.has(board)), ...DEFAULT_SETTINGS.boards])];
       if (parsed.accountName === "Mi cuenta de Pinterest") parsed.accountName = DEFAULT_SETTINGS.accountName;
       window.localStorage.setItem("pinpilot.editorial-boards-tle-2026.v1", "done");
     }
+    const defaults = DEFAULT_SETTINGS_BY_BRAND[brandId];
     return {
-      ...DEFAULT_SETTINGS,
+      ...defaults,
       ...parsed,
-      boards: Array.isArray(parsed.boards) ? [...new Set([...parsed.boards, ...DEFAULT_SETTINGS.boards])] : DEFAULT_SETTINGS.boards,
-      daysOfWeek: Array.isArray(parsed.daysOfWeek)
-        ? parsed.daysOfWeek
-        : DEFAULT_SETTINGS.daysOfWeek,
+      boards: Array.isArray(parsed.boards) ? [...new Set(parsed.boards)] : defaults.boards,
+      daysOfWeek: Array.isArray(parsed.daysOfWeek) ? parsed.daysOfWeek : defaults.daysOfWeek,
     };
-  } catch {
-    return DEFAULT_SETTINGS;
-  }
+  } catch { return DEFAULT_SETTINGS_BY_BRAND[brandId]; }
 };
 
-export const saveSettings = (settings: PlannerSettings): boolean => {
+export const saveSettings = (settings: PlannerSettings, brandId: BrandId = LEGACY_BRAND_ID): boolean => {
   try {
-    window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    window.localStorage.setItem(scopedKey(SETTINGS_KEY, brandId), JSON.stringify(settings));
     return true;
-  } catch {
-    return false;
-  }
+  } catch { return false; }
 };
 
 export const createPinPilotBackup = (
