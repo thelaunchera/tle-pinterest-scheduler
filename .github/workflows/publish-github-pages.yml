@@ -71,3 +71,13 @@ jobs:
           force_orphan: true
           enable_jekyll: false
           commit_message: 'Publish PinPilot static site from ${{ github.sha }}'
+
+      - name: Sync compiled site to the configured Pages root on main
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist/public
+          publish_branch: main
+          keep_files: true
+          enable_jekyll: false
+          commit_message: 'Sync PinPilot Pages build from ${{ github.sha }}'
